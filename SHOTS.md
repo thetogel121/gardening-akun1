@@ -28,10 +28,15 @@ Tambahkan `&capture=1` ke query staging, contoh
 `?shot=`, setelah frame staging selesai dirender dan
 `window.__shotReady=true`, game menyalin piksel canvas-nya sendiri ke
 canvas offscreen lebar 1280 (tinggi ikut rasio: 1280x800, dari canvas
-960x600) lalu mengunduhnya sebagai JPEG kualitas 0.88 lewat anchor
-download — tanpa edit, tanpa komposit, tanpa tombol baru di layar game.
-Tanpa `?capture=1` tidak ada unduhan otomatis; `?capture=1` tanpa
-`?shot=` juga tidak mengunduh apa pun (game normal berjalan biasa).
+960x600) lalu menampilkan link unduh PERSISTEN di DOM ber-id
+`shot-download`, berteks "DOWNLOAD SCREENSHOT", dengan `href` berupa
+data URL JPEG kualitas 0.88 yang sama dan atribut `download` berisi
+nama file shot — tanpa edit, tanpa komposit, tanpa auto-klik. Link itu
+tetap ada di DOM (fixed top-left, besar dan kontras, di atas canvas)
+sampai diklik; JPEG-nya dibuat dari canvas sebelum link ditambah, jadi
+link tidak masuk ke dalam gambar. Tanpa `?capture=1` tidak ada link
+dan tidak ada unduhan; `?capture=1` tanpa `?shot=` juga tidak
+menampilkan link apa pun (game normal berjalan biasa).
 
 Nama file per shot:
 
