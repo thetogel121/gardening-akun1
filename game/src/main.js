@@ -4,9 +4,10 @@
 // stages that scene from the fixed seed instead of running the loop, paints
 // it twice and sets window.__shotReady for a screenshot. No saved progress:
 // every visit starts fresh in memory, as the game is meant to be played.
-// ?capture=1 (only together with ?shot=) additionally downloads the staged
-// canvas itself as a JPEG after the frame is ready; without it, nothing
-// is downloaded and no button appears in the game.
+// ?capture=1 (only together with ?shot=) additionally shows a persistent
+// "DOWNLOAD SCREENSHOT" link in the DOM after the frame is ready; the
+// link points at a JPEG copied from the staged canvas itself. Without
+// ?capture=1, no link appears and the game runs normally.
 import { SEED_DEFAULT, STEP } from './config.js';
 import { createState, advanceDay, applyFertilizer, buildOnPlot, buySeeds, makeCompost, plantPlot, sellHarvest, tickDaylight, waterPlot, harvestPlot } from './simulation.js';
 import { createInput } from './input.js';
@@ -42,8 +43,12 @@ function runShot(name) {
 
 // Honest capture: only when ?capture=1 was passed with ?shot=. Copies the
 // game's own canvas pixels (no edit, no composite) onto a 1280-wide
-// offscreen canvas at the same aspect ratio, and downloads it as JPEG.
-// Never runs in normal play, and adds no button to the game screen.
+// offscreen canvas at the same aspect ratio, turns it into a JPEG data
+// URL, and leaves a persistent, visible download link in the DOM. The
+// JPEG is made from the canvas before the link is added, and the link
+// lives outside the canvas, so it never appears inside the picture.
+// No auto-click: the browser (or a person) clicks the persistent link.
+// Never runs in normal play, and adds no link to the game screen.
 function downloadStagedCanvas(name) {
   const safe = ['start', 'day', 'night', 'build'].includes(name) ? name : 'start';
   const off = document.createElement('canvas');
@@ -51,17 +56,31 @@ function downloadStagedCanvas(name) {
   off.height = Math.round((1280 * canvas.height) / canvas.width);
   const offCtx = off.getContext('2d');
   offCtx.drawImage(canvas, 0, 0, off.width, off.height);
-  off.toBlob((blob) => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `sunpetal-${safe}.jpg`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, 'image/jpeg', 0.88);
+  const dataUrl = off.toDataURL('image/jpeg', 0.88);
+  const old = document.getElementById('shot-download');
+  if (old) old.remove();
+  const link = document.createElement('a');
+  link.id = 'shot-download';
+  link.href = dataUrl;
+  link.download = `sunpetal-${safe}.jpg`;
+  link.textContent = 'DOWNLOAD SCREENSHOT';
+  link.style.position = 'fixed';
+  link.style.top = '12px';
+  link.style.left = '12px';
+  link.style.zIndex = '9999';
+  link.style.display = 'block';
+  link.style.padding = '16px 24px';
+  link.style.fontFamily = 'sans-serif';
+  link.style.fontSize = '22px';
+  link.style.fontWeight = 'bold';
+  link.style.lineHeight = '1.2';
+  link.style.color = '#ffd700';
+  link.style.backgroundColor = '#1a1a1a';
+  link.style.border = '3px solid #ffd700';
+  link.style.borderRadius = '8px';
+  link.style.textDecoration = 'none';
+  link.style.cursor = 'pointer';
+  document.body.appendChild(link);
 }
 
 function runGame() {
