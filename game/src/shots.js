@@ -95,23 +95,31 @@ export function stageShot(name, seed) {
     state.player.face = 1;
     return { state, screen: 'play' };
   }
-  // start: a tidy first morning, a few sprouts, beds ready, can in hand.
+  // start: starter garden di pagi hari 1 Spring — bukan kebun kosong.
+  // 8 bedengan sudah ditanami lewat simulasi asli, di tahap berbeda
+  // (kecambah / muda / dewasa / siap panen), 4 bedengan kosong siap
+  // tanam, 1 greenhouse sudah berdiri di bedengan pertama, keranjang
+  // panen terisi sebagian, dan pemain berdiri di depan kebun.
+  state.coins = 200;
+  buildOnPlot(state, 0, 'greenhouse');
   state.selectedCrop = 'lettuce';
-  state.selectedPlot = 5;
-  plantPlot(state, 4);
-  waterPlot(state, 4);
-  plantPlot(state, 5);
-  waterPlot(state, 5);
-  plantPlot(state, 6);
-  waterPlot(state, 6);
-  state.plots[4].growth = 0.12;
-  state.plots[5].growth = 0.12;
-  state.plots[6].growth = 0.12;
+  plantAll(state, ['lettuce', 'carrot', 'tomato', 'sunflower', 'lettuce', 'tomato', 'carrot', 'pumpkin']);
+  const stages = [0.12, 0.4, 0.72, 1, 0.15, 0.45, 0.78, 1];
+  for (let i = 0; i < stages.length; i += 1) {
+    state.plots[i].growth = stages[i];
+    state.plots[i].ready = stages[i] >= 1;
+    state.plots[i].moisture = 72 + (i % 3) * 8;
+  }
+  state.selectedCrop = 'lettuce';
+  state.selectedPlot = 3;
+  state.coins = 34;
+  state.harvest.lettuce = 2;
+  state.harvest.carrot = 1;
   state.message = 'Sunpetal Acres — kebun cerah di lereng bukit.';
   state.messageTime = 99;
   state.timeOfDay = 0.2;
   state.player.x = 480;
-  state.player.y = 300;
+  state.player.y = 385;
   state.player.face = 1;
   return { state, screen: 'play' };
 }
