@@ -1,6 +1,8 @@
 # Sunpetal Acres
 
-[![make.fun bounty](https://img.shields.io/badge/make.fun-bounty-FFD700)](https://make.fun/bounty/best-gardening-game-20261201-2200) [![Gardening game](https://img.shields.io/badge/game-gardening%20game-4CAF50)](https://make.fun/bounty/best-gardening-game-20261201-2200) [![Offline](https://img.shields.io/badge/offline-no%20network-2196F3)](https://make.fun/bounty/best-gardening-game-20261201-2200)
+[![make.fun · best-gardening-game-20261201-2200](https://make.fun/badge/best-gardening-game-20261201-2200.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200?utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200)
+[![rank](https://make.fun/badge/best-gardening-game-20261201-2200/thetogel121/gardening-akun1/rank.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200)
+[![reward](https://make.fun/badge/best-gardening-game-20261201-2200/thetogel121/gardening-akun1/reward.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200?utm_source=github&utm_medium=readme&utm_campaign=best-gardening-game-20261201-2200)
 
 Kebun cerah di lereng bukit. Tanam, siram, panen, putar tanaman ikut
 musim, dan bangun sprinkler + greenhouse. Semua art digambar prosedural
