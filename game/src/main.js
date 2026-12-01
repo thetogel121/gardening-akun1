@@ -4,6 +4,9 @@
 // stages that scene from the fixed seed instead of running the loop, paints
 // it twice and sets window.__shotReady for a screenshot. No saved progress:
 // every visit starts fresh in memory, as the game is meant to be played.
+// ?capture=1 (only together with ?shot=) additionally downloads the staged
+// canvas itself as a JPEG after the frame is ready; without it, nothing
+// is downloaded and no button appears in the game.
 import { SEED_DEFAULT, STEP } from './config.js';
 import { createState, advanceDay, applyFertilizer, buildOnPlot, buySeeds, makeCompost, plantPlot, sellHarvest, tickDaylight, waterPlot, harvestPlot } from './simulation.js';
 import { createInput } from './input.js';
@@ -13,6 +16,7 @@ import { stageShot } from './shots.js';
 
 const params = new URLSearchParams(window.location.search);
 const shot = params.get('shot');
+const capture = params.get('capture') === '1';
 const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
 const seed = Number.isInteger(seedParam) ? seedParam : SEED_DEFAULT;
 
@@ -28,9 +32,36 @@ function runShot(name) {
     renderer.draw(state, staged.screen);
     painted += 1;
     if (painted < 2) requestAnimationFrame(paint);
-    else window.__shotReady = true;
+    else {
+      window.__shotReady = true;
+      if (capture) downloadStagedCanvas(name);
+    }
   }
   requestAnimationFrame(paint);
+}
+
+// Honest capture: only when ?capture=1 was passed with ?shot=. Copies the
+// game's own canvas pixels (no edit, no composite) onto a 1280-wide
+// offscreen canvas at the same aspect ratio, and downloads it as JPEG.
+// Never runs in normal play, and adds no button to the game screen.
+function downloadStagedCanvas(name) {
+  const safe = ['start', 'day', 'night', 'build'].includes(name) ? name : 'start';
+  const off = document.createElement('canvas');
+  off.width = 1280;
+  off.height = Math.round((1280 * canvas.height) / canvas.width);
+  const offCtx = off.getContext('2d');
+  offCtx.drawImage(canvas, 0, 0, off.width, off.height);
+  off.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `sunpetal-${safe}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, 'image/jpeg', 0.88);
 }
 
 function runGame() {
