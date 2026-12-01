@@ -226,6 +226,7 @@ function drawPlayer(ctx, state) {
   const bob = p.walking > 0 ? Math.sin(p.walking * 14) * 2 : 0;
   const x = p.x;
   const y = p.y + bob;
+  const f = p.face || 1;
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.beginPath(); ctx.ellipse(x, p.y + 30, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
   // Legs and boots.
@@ -235,15 +236,27 @@ function drawPlayer(ctx, state) {
   ctx.fillStyle = '#78350f';
   ctx.fillRect(x - 12, y + 28, 11, 5);
   ctx.fillRect(x + 2, y + 28, 11, 5);
-  // Body with a sunny apron.
+  // Body with a sunny apron, dark outline so it reads against soil.
   ctx.fillStyle = '#f59e0b';
   roundRect(ctx, x - 14, y - 8, 28, 24, 7);
   ctx.fill();
+  ctx.strokeStyle = '#92400e';
+  ctx.lineWidth = 2;
+  roundRect(ctx, x - 14, y - 8, 28, 24, 7);
+  ctx.stroke();
   ctx.fillStyle = '#fff8e1';
   ctx.fillRect(x - 8, y - 4, 16, 18);
+  // Arm reaching out to the watering can.
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(f > 0 ? x + 10 : x - 18, y + 2, 10, 7);
+  ctx.fillStyle = '#fcd9a8';
+  ctx.beginPath(); ctx.arc(x + 20 * f, y + 5, 5, 0, Math.PI * 2); ctx.fill();
   // Head, smile and straw hat.
   ctx.fillStyle = '#fcd9a8';
   ctx.beginPath(); ctx.arc(x, y - 18, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#b45309';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(x, y - 18, 11, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = '#facc15';
   ctx.beginPath(); ctx.ellipse(x, y - 25, 19, 6, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#eab308';
@@ -254,25 +267,56 @@ function drawPlayer(ctx, state) {
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(x, y - 16, 4, 0.2, Math.PI - 0.2); ctx.stroke();
-  // Watering can in hand, always visible, with droplets while watering.
-  const canX = x + 20 * p.face;
-  ctx.fillStyle = '#0ea5e9';
-  roundRect(ctx, canX - 9, y - 2, 18, 14, 4);
-  ctx.fill();
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(canX - 9, y - 6, 18, 5);
+  // Watering can: big, high-contrast, unmistakable — bright cyan body with
+  // a dark outline, a curved handle on top, a long spout and a rose head.
+  // It sits clear of the body, on the side the farmer faces.
+  const canX = x + 28 * f;
+  const canTop = y - 6;
+  // Spout (behind the body, so the body overlaps its base).
   ctx.strokeStyle = '#0369a1';
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(canX + 10 * f, canTop + 8); ctx.lineTo(canX + 26 * f, canTop - 8); ctx.stroke();
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(canX + 10 * f, canTop + 8); ctx.lineTo(canX + 26 * f, canTop - 8); ctx.stroke();
+  // Rose head at the tip of the spout.
+  ctx.fillStyle = '#0ea5e9';
+  ctx.beginPath(); ctx.arc(canX + 28 * f, canTop - 10, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#075985';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(canX + 28 * f, canTop - 10, 8, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#075985';
+  for (const [dx, dy] of [[-3, -2], [3, -2], [0, 3]]) {
+    ctx.beginPath(); ctx.arc(canX + 28 * f + dx, canTop - 10 + dy, 1.4, 0, Math.PI * 2); ctx.fill();
+  }
+  // Can body.
+  ctx.fillStyle = '#06b6d4';
+  roundRect(ctx, canX - 16, canTop, 32, 26, 5);
+  ctx.fill();
+  ctx.strokeStyle = '#164e63';
   ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(canX + 9, y + 2); ctx.lineTo(canX + 18, y + 10); ctx.stroke();
-  ctx.fillStyle = '#7dd3fc';
-  ctx.beginPath(); ctx.arc(canX + 19, y + 11, 4, 0, Math.PI * 2); ctx.fill();
+  roundRect(ctx, canX - 16, canTop, 32, 26, 5);
+  ctx.stroke();
+  ctx.fillStyle = '#a5f3fc';
+  ctx.fillRect(canX - 11, canTop + 5, 7, 16);
+  // Filler cap and curved handle on top.
+  ctx.fillStyle = '#164e63';
+  ctx.fillRect(canX - 4, canTop - 5, 8, 5);
+  ctx.strokeStyle = '#164e63';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(canX, canTop - 2, 12, Math.PI, 0); ctx.stroke();
   if (p.watering > 0) {
     ctx.fillStyle = '#38bdf8';
     for (let i = 0; i < 5; i += 1) {
-      ctx.beginPath(); ctx.arc(canX + 20 + i * 3, y + 18 + i * 5, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(canX + 28 * f + i * 2, canTop + 2 + i * 6, 3, 0, Math.PI * 2); ctx.fill();
     }
   }
-  text(ctx, 'KAMU', x, y - 46, 10, '#ffffff', 'center');
+  // Name pill above the hat, on a dark pill so it stays readable anywhere.
+  ctx.fillStyle = 'rgba(63,45,18,0.9)';
+  roundRect(ctx, x - 24, y - 52, 48, 14, 7);
+  ctx.fill();
+  text(ctx, 'KAMU', x, y - 45, 10, '#ffffff', 'center');
 }
 
 function drawTopHud(ctx, state) {
@@ -366,13 +410,16 @@ function drawPlotReadout(ctx, state) {
   const rect = bedRect(plot.col, plot.row);
   const cropName = plot.crop ? CROP_BY_ID[plot.crop].name : 'Kosong';
   const stageNames = ['Kosong', 'Kecambah', 'Muda', 'Dewasa', 'SIAP PANEN'];
-  const panelY = rect.y - 2;
-  void panelY;
-  // Readout strip floating just under the top HUD, left-aligned, compact.
+  // Never under the build banner: normally just under the top HUD (y 64),
+  // but in build mode the banner owns that strip, so the readout moves to
+  // the empty path strip between the beds and the bottom HUD (y 404).
+  // Either way it never overlaps the banner, the beds' labels or the HUD.
+  const panelY = state.buildMode ? 404 : 64;
+  void rect;
   ctx.fillStyle = 'rgba(255,248,225,0.94)';
-  roundRect(ctx, GARDEN_X, 64, 560, 16, 5);
+  roundRect(ctx, GARDEN_X, panelY, 560, 16, 5);
   ctx.fill();
-  text(ctx, `Bedengan ${state.selectedPlot + 1}: ${cropName} • ${stageNames[growthStage(plot)]}  •  Tumbuh ${Math.round(plot.growth * 100)}%  •  Air ${Math.round(plot.moisture)}%${plot.greenhouse ? '  •  Greenhouse' : ''}${plot.sprinkler ? '  •  Sprinkler' : ''}${plot.fertility > 0 ? '  •  Pupuk aktif' : ''}`, GARDEN_X + 8, 72, 11, PALETTE.ink, 'left');
+  text(ctx, `Bedengan ${state.selectedPlot + 1}: ${cropName} • ${stageNames[growthStage(plot)]}  •  Tumbuh ${Math.round(plot.growth * 100)}%  •  Air ${Math.round(plot.moisture)}%${plot.greenhouse ? '  •  Greenhouse' : ''}${plot.sprinkler ? '  •  Sprinkler' : ''}${plot.fertility > 0 ? '  •  Pupuk aktif' : ''}`, GARDEN_X + 8, panelY + 8, 11, PALETTE.ink, 'left');
 }
 
 export function createRenderer(canvas) {
@@ -409,7 +456,6 @@ export function createRenderer(canvas) {
         ctx.beginPath(); ctx.arc(60, 92, 46, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(900, 92, 46, 0, Math.PI * 2); ctx.fill();
       }
-      drawPlayer(ctx, state);
       for (const p of state.particles) {
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fillStyle = p.colour;
@@ -427,6 +473,11 @@ export function createRenderer(canvas) {
       ctx.fillStyle = 'rgba(63,45,18,0.85)';
       roundRect(ctx, 18, 424, 560, 18, 5); ctx.fill();
       text(ctx, 'WASD/panah gerak • E tanam • Space siram • Q panen • klik bedengan', 28, 433, 11, '#fffbeb', 'left');
+      // Player last, on the very front layer: after every bed, label,
+      // banner, HUD and hint strip, so no bed, tooltip or strip can ever
+      // cover the body or the watering can. Only the title/pause overlays
+      // below may cover the player, as they cover the whole screen.
+      drawPlayer(ctx, state);
       if (screen === 'title') {
         ctx.fillStyle = 'rgba(30,20,8,0.55)';
         ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
